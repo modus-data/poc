@@ -1,0 +1,25 @@
+{
+  "name": "falkordb-poc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "POC for storing context items in FalkorDB",
+  "type": "module",
+  "scripts": {
+    "setup": "(python3 -m venv .venv || python -m venv .venv) && .venv/bin/pip install -r streamlit/requirements.txt",
+    "falkordb:pull": "docker pull falkordb/falkordb:edge",
+    "falkordb:start": "npm run falkordb:pull && docker run -d -p 6379:6379 -p 3001:3000 -it --rm falkordb/falkordb:edge",
+    "migrate": "tsx src/index.ts && open http://localhost:3001",
+    "streamlit": ".venv/bin/streamlit run streamlit/app.py",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@clickhouse/client": "^1.0.1",
+    "falkordb": "^6.5.1",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}

@@ -1,0 +1,6 @@
+streamlit>=1.28.0
+falkordb>=1.0.0
+openai>=1.0.0
+streamlit-agraph>=0.0.45
+networkx>=3.0
+python-dotenv>=1.0.0
