@@ -2,6 +2,37 @@
 
 Interactive schema exploration tool that uses FalkorDB knowledge graph with text and vector search, combined with GPT-OSS-20B for intelligent entity extraction and table selection.
 
+## Data Pipeline (Migration Script)
+
+Before using this app, you need to populate FalkorDB with schema metadata. The `src/index.ts` script handles this:
+
+### What it does
+
+1. **Fetches from ClickHouse**: Pulls Snowflake context items (schema metadata, table/column descriptions, sample values, column relations, queries)
+2. **Creates Graph Nodes**:
+   - `DatabaseSchema` - database + schema info
+   - `Table` - with description embeddings for vector search
+   - `Column` - with description embeddings for vector search
+   - `SampleValue` - sample values for TEXT columns (for fulltext search)
+   - `Synonym` - LLM-generated alternative names for tables
+   - `Query` - historical SQL queries
+3. **Creates Relationships**:
+   - `CONTAINS` - DatabaseSchema → Table
+   - `HAS_COLUMN` - Table → Column
+   - `JOINS_WITH` - Table → Table (with join column metadata)
+   - `HAS_SAMPLE` - Column → SampleValue
+   - `AKA` - Table → Synonym
+   - `SELECTS_ON` - Query → Table
+4. **Creates Indexes**: Property indexes, fulltext indexes (names, sample values), and vector indexes (description embeddings)
+
+### Running the migration
+
+```bash
+cd falkordb-poc
+npm install
+npm run migrate
+```
+
 ## Prerequisites
 
 - FalkorDB running on localhost:6379 with populated schema graph
@@ -51,12 +82,29 @@ The app implements a 6-step retrieval algorithm:
 ## Architecture
 
 ```
-streamlit/
-  app.py           # Main Streamlit application
-  retrieval.py     # 6-step retrieval algorithm
-  prompts.py       # NER and table selection prompts
-  graph_viz.py     # Interactive graph visualization
-  requirements.txt # Python dependencies
+falkordb-poc/
+├── src/
+│   └── index.ts       # Migration script (ClickHouse → FalkorDB)
+├── streamlit/
+│   ├── app.py         # Main Streamlit application
+│   ├── retrieval.py   # 6-step retrieval algorithm
+│   ├── prompts.py     # NER and table selection prompts
+│   ├── graph_viz.py   # Interactive graph visualization
+│   └── requirements.txt
+└── data/
+    └── tpch.sql       # Sample schema
+```
+
+## Graph Ontology
+
+```
+DatabaseSchema ──CONTAINS──► Table ──HAS_COLUMN──► Column ──HAS_SAMPLE──► SampleValue
+                               │
+                               ├──AKA──► Synonym
+                               │
+                               └──JOINS_WITH──► Table
+                               
+Query ──SELECTS_ON──► Table
 ```
 
 

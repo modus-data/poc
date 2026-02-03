@@ -374,7 +374,7 @@ interface QueryRow {
 // =============================================================================
 
 // Data path prefix filter - only fetch items matching this prefix
-const DATA_PATH_PREFIX = ['4421bb22-2132-4dda-9fbe-b850591f3c53', 'SALESLOFT_EX', 'PUBLIC'];
+const DATA_PATH_PREFIX = ['ab8f1144-6d95-48f6-9531-0795c466de12','SNOWFLAKE_SAMPLE_DATA','TPCH_SF1'];
 
 async function fetchContextItems(contextTypes: string[]): Promise<ContextItem[]> {
   const client = createClickHouseClient({
